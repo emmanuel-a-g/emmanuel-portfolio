@@ -16,12 +16,6 @@ const eslintConfig = [
     "plugin:prettier/recommended"
   ),
   {
-    parser: "@typescript-eslint/parser",
-    parserOptions: {
-      ecmaVersion: 2024,
-      sourceType: "module",
-    },
-    plugins: ["@typescript-eslint"],
     rules: {
       "react/no-unescaped-entities": "off",
     },

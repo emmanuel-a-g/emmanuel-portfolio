@@ -1,248 +1,277 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import type React from "react";
+import { Mail, MapPin, Phone, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { SectionHeading } from "@/components/section-heading";
 import { LINKS } from "@/lib/constants";
-import { Mail, MapPin, Phone, Send } from "lucide-react";
-import type React from "react";
-import { useState } from "react";
+import { cn } from "@/lib/utils";
+
+type FormStatus = "success" | "error" | null;
+
+const initialForm = {
+  name: "",
+  email: "",
+  subject: "",
+  message: "",
+};
 
 export function ContactSection() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
-
-  const [status, setStatus] = useState<null | "success" | "error">(null);
+  const [formData, setFormData] = useState(initialForm);
+  const [status, setStatus] = useState<FormStatus>(null);
   const [statusMessage, setStatusMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (!status) return;
+    const timeout = window.setTimeout(() => {
+      setStatus(null);
+      setStatusMessage("");
+    }, 6000);
+    return () => window.clearTimeout(timeout);
+  }, [status, statusMessage]);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setIsSubmitting(true);
     setStatus(null);
+    setStatusMessage("");
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-      const data = await response.json();
+      const data = (await response.json()) as {
+        message?: string;
+        error?: string;
+      };
 
       if (!response.ok) {
-        throw new Error(data.message || "Something went wrong");
+        throw new Error(data.error || data.message || "Something went wrong");
       }
 
       setStatus("success");
       setStatusMessage("Your message was sent successfully!");
-      setFormData({ name: "", email: "", subject: "", message: "" });
-    } catch (err: unknown) {
+      setFormData(initialForm);
+    } catch (error: unknown) {
       setStatus("error");
       setStatusMessage(
-        (err as Error)?.message || "An error occurred. Please try again later."
+        error instanceof Error
+          ? error.message
+          : "An error occurred. Please try again later."
       );
     } finally {
       setIsSubmitting(false);
     }
-
-    setTimeout(() => {
-      setStatus(null);
-      setStatusMessage("");
-    }, 6000);
   };
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
+    setFormData((previous) => ({
+      ...previous,
+      [event.target.name]: event.target.value,
     }));
   };
 
   return (
-    <section id="contact" className="px-4 py-20 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-16 text-center">
-          <h2 className="text-foreground mb-4 text-3xl font-bold sm:text-4xl">
-            03. Get In Touch
-          </h2>
-          <div className="bg-primary mx-auto mb-6 h-1 w-20"></div>
-          <p className="text-muted-foreground mx-auto max-w-2xl text-lg text-balance">
-            I'm always interested in new opportunities and collaborations.
-            Whether you have a project in mind or just want to say hello, feel
-            free to reach out!
-          </p>
+    <section id="contact" className="border-border border-t py-24 sm:py-32">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="reveal">
+          <SectionHeading
+            index="03"
+            title="Get In Touch"
+            description="I'm always interested in new opportunities and collaborations. Whether you have a project in mind or just want to say hello, feel free to reach out!"
+          />
         </div>
 
-        <div className="grid gap-12 lg:grid-cols-2">
-          {/* Contact Information */}
-          <div className="space-y-8">
-            <div>
-              <h3 className="text-foreground mb-6 text-2xl font-semibold">
-                Let's Connect
-              </h3>
-              <p className="text-muted-foreground mb-8 leading-relaxed">
-                I'm currently open to new opportunities and interesting
-                projects. If you have a question or just want to say hi, I'll do
-                my best to get back to you!
-              </p>
-            </div>
+        <div className="reveal mt-12 grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+          <div>
+            <h3 className="font-display text-3xl tracking-tight">
+              Let&apos;s Connect
+            </h3>
+            <p className="text-muted-foreground mt-4 leading-relaxed">
+              I&apos;m currently open to new opportunities and interesting
+              projects. If you have a question or just want to say hi, I&apos;ll
+              do my best to get back to you!
+            </p>
 
-            <div className="space-y-6">
-              <div className="flex items-center space-x-4">
-                <div className="bg-primary/10 flex h-12 w-12 items-center justify-center rounded-lg">
-                  <Mail className="text-primary h-6 w-6" />
-                </div>
-                <div>
-                  <h4 className="text-foreground font-medium">Email</h4>
-                  <p className="text-muted-foreground">{LINKS.email}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-4">
-                <div className="bg-primary/10 flex h-12 w-12 items-center justify-center rounded-lg">
-                  <MapPin className="text-primary h-6 w-6" />
-                </div>
-                <div>
-                  <h4 className="text-foreground font-medium">Location</h4>
-                  <p className="text-muted-foreground">
+            <ul className="mt-8 space-y-3">
+              <li>
+                <a
+                  href={`mailto:${LINKS.email}`}
+                  className="group border-border bg-card/70 hover:border-copper/40 focus-visible:ring-ring flex items-center gap-4 rounded-2xl border p-4 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                >
+                  <span className="bg-copper/10 text-copper grid size-11 shrink-0 place-items-center rounded-full">
+                    <Mail className="size-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium">Email</span>
+                    <span className="text-muted-foreground block text-sm break-all">
+                      {LINKS.email}
+                    </span>
+                  </span>
+                </a>
+              </li>
+              <li className="border-border bg-card/70 flex items-center gap-4 rounded-2xl border p-4">
+                <span className="bg-copper/10 text-copper grid size-11 shrink-0 place-items-center rounded-full">
+                  <MapPin className="size-5" aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-sm font-medium">Location</span>
+                  <span className="text-muted-foreground block text-sm">
                     Available for remote work
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-4">
-                <div className="bg-primary/10 flex h-12 w-12 items-center justify-center rounded-lg">
-                  <Phone className="text-primary h-6 w-6" />
-                </div>
-                <div>
-                  <h4 className="text-foreground font-medium">Response Time</h4>
-                  <p className="text-muted-foreground">
+                  </span>
+                </span>
+              </li>
+              <li className="border-border bg-card/70 flex items-center gap-4 rounded-2xl border p-4">
+                <span className="bg-copper/10 text-copper grid size-11 shrink-0 place-items-center rounded-full">
+                  <Phone className="size-5" aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-sm font-medium">
+                    Response Time
+                  </span>
+                  <span className="text-muted-foreground block text-sm">
                     Usually within 24 hours
-                  </p>
-                </div>
-              </div>
+                  </span>
+                </span>
+              </li>
+            </ul>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href={LINKS.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border-border hover:border-copper/40 focus-visible:ring-ring inline-flex h-10 items-center rounded-full border px-4 text-sm focus-visible:ring-2 focus-visible:outline-none"
+              >
+                GitHub
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              <a
+                href={LINKS.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border-border hover:border-copper/40 focus-visible:ring-ring inline-flex h-10 items-center rounded-full border px-4 text-sm focus-visible:ring-2 focus-visible:outline-none"
+              >
+                LinkedIn
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </div>
           </div>
 
-          {/* Contact Form */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Send a Message</CardTitle>
-              <CardDescription>
-                Fill out the form below and I'll get back to you as soon as
-                possible.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="name"
-                      className="text-foreground text-sm font-medium"
-                    >
-                      Name *
-                    </label>
-                    <Input
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="Your name"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="email"
-                      className="text-foreground text-sm font-medium"
-                    >
-                      Email *
-                    </label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="your.email@example.com"
-                      required
-                    />
-                  </div>
-                </div>
+          <div className="border-border bg-card relative overflow-hidden rounded-3xl border p-6 sm:p-8">
+            <div
+              aria-hidden="true"
+              className="via-copper absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent"
+            />
+            <h3 className="text-xl font-medium tracking-tight">
+              Send a Message
+            </h3>
+            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+              Fill out the form below and I&apos;ll get back to you as soon as
+              possible.
+            </p>
 
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <label
-                    htmlFor="subject"
-                    className="text-foreground text-sm font-medium"
-                  >
-                    Subject *
+                  <label htmlFor="name" className="text-sm font-medium">
+                    Name <span aria-hidden="true">*</span>
+                    <span className="sr-only"> required</span>
                   </label>
                   <Input
-                    id="subject"
-                    name="subject"
-                    value={formData.subject}
+                    id="name"
+                    name="name"
+                    autoComplete="name"
+                    value={formData.name}
                     onChange={handleChange}
-                    placeholder="What's this about?"
+                    placeholder="Your name"
                     required
                   />
                 </div>
-
                 <div className="space-y-2">
-                  <label
-                    htmlFor="message"
-                    className="text-foreground text-sm font-medium"
-                  >
-                    Message *
+                  <label htmlFor="email" className="text-sm font-medium">
+                    Email <span aria-hidden="true">*</span>
+                    <span className="sr-only"> required</span>
                   </label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={formData.email}
                     onChange={handleChange}
-                    placeholder="Tell me about your project or just say hello!"
-                    rows={5}
+                    placeholder="your.email@example.com"
                     required
                   />
                 </div>
+              </div>
 
-                <Button
-                  type="submit"
-                  className="w-full"
-                  size="lg"
-                  disabled={isSubmitting}
-                >
-                  <Send className="mr-2 h-4 w-4" />
-                  {isSubmitting ? "Sending..." : "Send Message"}
-                </Button>
+              <div className="space-y-2">
+                <label htmlFor="subject" className="text-sm font-medium">
+                  Subject <span aria-hidden="true">*</span>
+                  <span className="sr-only"> required</span>
+                </label>
+                <Input
+                  id="subject"
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  placeholder="What's this about?"
+                  required
+                />
+              </div>
 
-                {/* Inline feedback message */}
-                {status && (
-                  <p
-                    className={`mt-2 rounded-md px-4 py-2 text-center text-sm font-medium ${
-                      status === "success"
-                        ? "bg-green-100 text-green-800"
-                        : "bg-red-100 text-red-800"
-                    }`}
-                  >
-                    {statusMessage}
-                  </p>
+              <div className="space-y-2">
+                <label htmlFor="message" className="text-sm font-medium">
+                  Message <span aria-hidden="true">*</span>
+                  <span className="sr-only"> required</span>
+                </label>
+                <Textarea
+                  id="message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Tell me about your project or just say hello!"
+                  rows={5}
+                  required
+                />
+              </div>
+
+              <Button
+                type="submit"
+                className="h-12 w-full"
+                size="lg"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+              >
+                <Send className="size-4" aria-hidden="true" />
+                {isSubmitting ? "Sending..." : "Send Message"}
+              </Button>
+
+              <p
+                role="status"
+                aria-live="polite"
+                className={cn(
+                  "rounded-xl border px-4 py-3 text-center text-sm",
+                  status === "success" &&
+                    "border-emerald-600/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200",
+                  status === "error" &&
+                    "border-red-600/30 bg-red-500/10 text-red-800 dark:text-red-200",
+                  !status && "sr-only"
                 )}
-              </form>
-            </CardContent>
-          </Card>
+              >
+                {statusMessage}
+              </p>
+            </form>
+          </div>
         </div>
       </div>
     </section>
