@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/contact-form";
 import { LINKS } from "@/lib/constants";
-import { projects, type ProjectCategory } from "@/lib/projects";
+import { projects } from "@/lib/projects";
 
 const answers: Record<string, string> = {
   "What do you build?":
@@ -15,6 +15,8 @@ const answers: Record<string, string> = {
     "I ship with JavaScript, React, Vue.js, Node.js, React Native, Next.js, Nuxt.js, TypeScript, Tailwind, Firebase, Supabase, and Payload.",
   "Tell me about Happy Belly":
     "I run Happy Belly, an El Paso restaurant-deals app. It is on the App Store and Play Store, and happybelly.app is live in El Paso so people can discover food deals nearby.",
+  "What is Milito Labs?":
+    "Milito Labs is where I build websites, automation, and business apps. The studio site is militolabs.com.",
   "Are you available?":
     "Yes. I am open to new opportunities, available for remote work, and usually reply within 24 hours. I work at Bedrock Digital Marketing, run Happy Belly, and build through Milito Labs.",
 };
@@ -65,14 +67,8 @@ const roles = [
   },
 ];
 
-const columns = ["Mobile", "Web", "Platforms"] as const;
-type Column = (typeof columns)[number];
-
-function columnFor(category: ProjectCategory): Column {
-  if (category === "Mobile") return "Mobile";
-  if (category === "Web") return "Web";
-  return "Platforms";
-}
+const explorerFilters = ["All", "Mobile", "Web", "Platforms"] as const;
+type ExplorerFilter = (typeof explorerFilters)[number];
 
 function Caption({ title, text }: { title: string; text: string }) {
   return (
@@ -210,17 +206,30 @@ function AskEmmanuel() {
   const [messages, setMessages] = useState<
     { role: "user" | "assistant"; text: string; id: number }[]
   >([]);
+  const [asked, setAsked] = useState<string[]>([]);
   const [typing, setTyping] = useState(false);
   const nextId = useRef(1);
   const timers = useRef<number[]>([]);
+  const remaining = Object.keys(answers).filter(
+    (question) => !asked.includes(question)
+  );
 
   useEffect(() => {
     const active = timers.current;
     return () => active.forEach((timer) => window.clearTimeout(timer));
   }, []);
 
+  function resetChat() {
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+    setTyping(false);
+    setMessages([]);
+    setAsked([]);
+  }
+
   function ask(question: string) {
-    if (typing) return;
+    if (typing || asked.includes(question)) return;
+    setAsked((current) => [...current, question]);
     const answer = answers[question];
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -301,7 +310,7 @@ function AskEmmanuel() {
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2 px-3 pb-3">
-          {Object.keys(answers).map((question) => (
+          {remaining.map((question) => (
             <button
               key={question}
               type="button"
@@ -311,6 +320,15 @@ function AskEmmanuel() {
               {question}
             </button>
           ))}
+          {remaining.length === 0 ? (
+            <button
+              type="button"
+              onClick={resetChat}
+              className="pill text-muted-foreground focus-visible:ring-ring min-h-10 px-3 text-xs focus-visible:ring-2 focus-visible:outline-none"
+            >
+              Reset chat
+            </button>
+          ) : null}
         </div>
       </div>
       <Caption
@@ -485,17 +503,13 @@ function commandOutput(command: string): string[] {
   }
 }
 
-function ProjectBoard() {
-  const [placements, setPlacements] = useState<Record<string, Column>>(() =>
-    Object.fromEntries(
-      projects.map((project) => [project.slug, columnFor(project.category)])
-    )
-  );
-  const [dragging, setDragging] = useState<string | null>(null);
-
-  function move(slug: string, column: Column) {
-    setPlacements((current) => ({ ...current, [slug]: column }));
-  }
+function ProjectExplorer() {
+  const [filter, setFilter] = useState<ExplorerFilter>("All");
+  const visible = projects.filter((project) => {
+    if (filter === "All") return true;
+    if (filter === "Platforms") return project.category === "Platform";
+    return project.category === filter;
+  });
 
   return (
     <article
@@ -503,67 +517,74 @@ function ProjectBoard() {
       className="tile tile-peach bento-tile flex min-h-[28rem] flex-col p-5 sm:p-6 xl:col-span-2 xl:col-start-1 xl:row-span-2 xl:row-start-6"
       style={{ ["--i" as string]: 8 }}
     >
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-3">
-        {columns.map((column) => {
-          const cards = projects.filter(
-            (project) => placements[project.slug] === column
-          );
+      <div
+        className="flex flex-wrap gap-1.5"
+        role="tablist"
+        aria-label="Filter projects"
+      >
+        {explorerFilters.map((item) => {
+          const active = filter === item;
           return (
-            <div
-              key={column}
-              className="mock min-h-28 bg-white/70 p-2 dark:bg-black/10"
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={(event) => {
-                event.preventDefault();
-                const slug =
-                  event.dataTransfer.getData("text/plain") || dragging;
-                if (slug) move(slug, column);
-                setDragging(null);
-              }}
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setFilter(item)}
+              className={`pill focus-visible:ring-ring min-h-10 px-3 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none ${
+                active
+                  ? "bg-primary text-primary-foreground"
+                  : "text-foreground bg-white/80 dark:bg-black/20"
+              }`}
             >
-              <p className="text-muted-foreground px-1 pb-2 text-xs font-semibold">
-                {column} · {cards.length}
-              </p>
-              <ul className="space-y-2">
-                {cards.map((project) => (
-                  <li key={project.slug}>
-                    <div
-                      draggable
-                      onDragStart={(event) => {
-                        event.dataTransfer.setData("text/plain", project.slug);
-                        setDragging(project.slug);
-                      }}
-                      className="bg-tile rounded-xl p-2 shadow-[inset_0_0_0_1px_var(--hairline)]"
-                    >
-                      <a
-                        href={`/projects/${project.slug}`}
-                        className="block text-sm leading-snug font-semibold"
-                      >
-                        {project.title}
-                      </a>
-                      <label className="mt-2 block">
-                        <span className="sr-only">Move {project.title}</span>
-                        <select
-                          value={column}
-                          onChange={(event) =>
-                            move(project.slug, event.target.value as Column)
-                          }
-                          className="bg-surface h-9 w-full rounded-lg px-2 text-xs"
-                        >
-                          {columns.map((option) => (
-                            <option key={option}>{option}</option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
+              {item}
+            </button>
           );
         })}
       </div>
-      <Caption title="Shipped board" text="Drag cards or click any project." />
+      <ul className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+        {visible.map((project) => (
+          <li key={project.slug}>
+            <Link
+              href={`/projects/${project.slug}`}
+              className="bg-tile focus-visible:ring-ring flex min-h-16 items-center gap-3 rounded-2xl p-2 focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <span className="bg-surface relative hidden h-12 w-16 shrink-0 overflow-hidden rounded-xl sm:block">
+                <Image
+                  src={project.image}
+                  alt=""
+                  fill
+                  sizes="64px"
+                  className="object-cover object-top"
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="text-display text-[11px] font-semibold tracking-wide uppercase">
+                  {project.category === "Platform"
+                    ? "Platforms"
+                    : project.category}
+                </span>
+                <span className="block truncate text-sm font-semibold">
+                  {project.title}
+                </span>
+                <span className="text-muted-foreground block truncate text-xs">
+                  {project.description}
+                </span>
+              </span>
+              <span className="text-muted-foreground hidden shrink-0 text-xs font-medium sm:block">
+                {project.technologies[0]}
+              </span>
+              <span aria-hidden="true" className="text-display pr-1 text-lg">
+                →
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Caption
+        title="Project explorer"
+        text="Filter the list, then open a case study."
+      />
     </article>
   );
 }
@@ -668,7 +689,7 @@ export function BentoHome() {
         style={{ ["--i" as string]: 3 }}
       >
         <div>
-          <p className="text-6xl font-semibold tracking-tight">9</p>
+          <p className="text-6xl font-semibold tracking-tight">15+</p>
           <p className="mt-2 text-lg font-semibold">Projects shipped</p>
           <p className="text-muted-foreground text-sm">
             Web, mobile & full-stack platforms
@@ -746,7 +767,7 @@ export function BentoHome() {
       </article>
 
       <TerminalTile />
-      <ProjectBoard />
+      <ProjectExplorer />
       <CareerLog />
 
       <article

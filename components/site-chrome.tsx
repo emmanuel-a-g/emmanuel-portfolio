@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Sun } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import { LINKS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -17,44 +17,126 @@ const dockItems = [
   { href: "/#contact", label: "Contact", match: "contact" },
 ] as const;
 
-export function Header() {
+const headerLinks = [
+  { href: "/about", label: "About" },
+  { href: "/projects", label: "Projects" },
+  { href: "/#contact", label: "Contact" },
+] as const;
+
+function ThemeButton({ className }: { className?: string }) {
+  const { setTheme } = useTheme();
   return (
-    <header className="mx-auto flex h-[84px] w-full max-w-[1200px] items-center justify-between gap-3 bg-transparent px-4 sm:px-10">
-      <Link
-        href="/"
-        className="focus-visible:ring-ring flex min-w-0 items-center gap-2.5 rounded-full focus-visible:ring-2 focus-visible:outline-none"
-      >
-        <span className="relative size-9 shrink-0 overflow-hidden rounded-full">
-          <Image
-            src="/emmanuel-circle.png"
-            alt=""
-            fill
-            sizes="36px"
-            className="object-cover"
-          />
-        </span>
-        <span className="truncate text-lg font-semibold tracking-tight">
-          Emmanuel Garcia
-        </span>
-      </Link>
-      <div className="flex min-w-0 items-center gap-3">
-        <p className="text-muted-foreground hidden items-center gap-2 text-sm sm:flex">
-          <span
-            className="size-2 rounded-full bg-[#2F9E62]"
-            aria-hidden="true"
-          />
-          Open to opportunities · El Paso, TX
-        </p>
-        <a
-          href={`/${LINKS.resume}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="pill bg-tile text-foreground focus-visible:ring-ring inline-flex h-11 items-center px-4 text-sm font-semibold shadow-[var(--tile-shadow)] focus-visible:ring-2 focus-visible:outline-none"
+    <button
+      type="button"
+      aria-label="Toggle color theme"
+      onClick={() => {
+        const isDark = document.documentElement.classList.contains("dark");
+        setTheme(isDark ? "light" : "dark");
+      }}
+      className={cn(
+        "pill text-foreground focus-visible:ring-ring inline-flex size-10 items-center justify-center focus-visible:ring-2 focus-visible:outline-none",
+        className
+      )}
+    >
+      <Sun className="hidden size-4 dark:block" />
+      <Moon className="size-4 dark:hidden" />
+    </button>
+  );
+}
+
+export function Header() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  return (
+    <header className="mx-auto w-full max-w-[1200px] bg-transparent px-4 sm:px-10">
+      <div className="flex h-[84px] items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="focus-visible:ring-ring flex min-w-0 items-center gap-2.5 rounded-full focus-visible:ring-2 focus-visible:outline-none"
         >
-          Resume
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+          <span className="relative size-9 shrink-0 overflow-hidden rounded-full">
+            <Image
+              src="/emmanuel-circle.png"
+              alt=""
+              fill
+              sizes="36px"
+              className="object-cover"
+            />
+          </span>
+          <span className="truncate text-lg font-semibold tracking-tight">
+            Emmanuel Garcia
+          </span>
+        </Link>
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+          {headerLinks.map((link) => {
+            const active =
+              link.href === "/about"
+                ? pathname === "/about"
+                : link.href === "/projects"
+                  ? pathname.startsWith("/projects")
+                  : false;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "focus-visible:ring-ring rounded-full px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none",
+                  active
+                    ? "bg-surface text-foreground"
+                    : "text-muted-foreground hover:bg-surface hover:text-foreground"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="flex items-center gap-1">
+          <ThemeButton />
+          <a
+            href={`/${LINKS.resume}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pill bg-tile text-foreground focus-visible:ring-ring inline-flex h-10 items-center px-3 text-sm font-semibold shadow-[var(--tile-shadow)] focus-visible:ring-2 focus-visible:outline-none sm:h-11 sm:px-4"
+          >
+            Resume
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <button
+            type="button"
+            className="pill text-foreground focus-visible:ring-ring inline-flex size-11 items-center justify-center focus-visible:ring-2 focus-visible:outline-none md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+          </button>
+        </div>
       </div>
+      {open ? (
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile"
+          className="tile mb-3 flex flex-col gap-1 p-2 md:hidden"
+        >
+          {headerLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="hover:bg-surface min-h-11 rounded-full px-4 py-3 text-base font-medium"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
     </header>
   );
 }
@@ -74,11 +156,7 @@ export function Dock() {
   return (
     <nav
       aria-label="Sections"
-      className="fixed bottom-4 left-1/2 z-50 flex h-12 max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-0.5 rounded-full p-1 shadow-[var(--tile-shadow)] backdrop-blur-[20px]"
-      style={{
-        background: "var(--dock)",
-        boxShadow: "var(--tile-shadow), inset 0 0 0 1px var(--hairline)",
-      }}
+      className="dock-bar fixed bottom-4 left-1/2 z-50 flex h-12 max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-0.5 rounded-full p-1 backdrop-blur-[20px]"
     >
       {dockItems.map((item) => {
         const active =
@@ -97,10 +175,8 @@ export function Dock() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "focus-visible:ring-ring inline-flex h-10 items-center rounded-full px-2.5 text-[13px] font-medium focus-visible:ring-2 focus-visible:outline-none sm:px-3 sm:text-sm",
-              active
-                ? "bg-surface text-foreground"
-                : "text-muted-foreground hover:text-foreground"
+              "dock-link focus-visible:ring-ring inline-flex h-10 items-center rounded-full px-2.5 text-[13px] font-medium focus-visible:ring-2 focus-visible:outline-none sm:px-3 sm:text-sm",
+              active && "dock-link-active"
             )}
           >
             {item.label}
@@ -114,7 +190,7 @@ export function Dock() {
           const isDark = document.documentElement.classList.contains("dark");
           setTheme(isDark ? "light" : "dark");
         }}
-        className="pill text-foreground focus-visible:ring-ring inline-flex size-10 items-center justify-center focus-visible:ring-2 focus-visible:outline-none"
+        className="pill dock-link focus-visible:ring-ring inline-flex size-10 items-center justify-center focus-visible:ring-2 focus-visible:outline-none"
       >
         <Sun className="hidden size-4 dark:block" />
         <Moon className="size-4 dark:hidden" />

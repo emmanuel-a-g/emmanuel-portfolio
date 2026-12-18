@@ -228,6 +228,48 @@
   }
 }
 
+.dock-bar {
+  background: rgba(17, 17, 17, 0.9);
+  color: #f7f6f2;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.dock-link {
+  color: #f7f6f2;
+}
+
+.dock-link:hover {
+  color: #ffffff;
+}
+
+.dock-link-active {
+  background: #ffffff;
+  color: #111111;
+}
+
+.dark .dock-bar {
+  background: rgba(247, 246, 242, 0.92);
+  color: #111111;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.dark .dock-link {
+  color: #111111;
+}
+
+.dark .dock-link:hover {
+  color: #111111;
+}
+
+.dark .dock-link-active {
+  background: #d96b46;
+  color: #151b23;
+}
+
 .skip-link {
   position: absolute;
   top: 1rem;
