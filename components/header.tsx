@@ -1,142 +1,194 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Moon, Sun, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
+import { Button } from "@/components/ui/button";
 import { LINKS } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+
+const links = [
+  { href: "/about", label: "About" },
+  { href: "/projects", label: "Projects" },
+  { href: "/#contact", label: "Contact" },
+];
 
 export function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const { theme, setTheme } = useTheme();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const { setTheme } = useTheme();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setMounted(true);
+    let frame = 0;
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress})`;
+      }
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-      setIsMenuOpen(false);
-    }
-  };
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
-  if (!mounted) {
-    return null;
-  }
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   return (
-    <header className="bg-background/80 border-border fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-md">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <div className="flex-shrink-0">
-            <button
-              onClick={() => scrollToSection("hero")}
-              className="text-foreground hover:text-primary text-xl font-bold transition-colors"
-            >
-              EG
-            </button>
-          </div>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center space-x-8 md:flex">
-            <button
-              onClick={() => scrollToSection("about")}
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              01. About
-            </button>
-            <button
-              onClick={() => scrollToSection("apps")}
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              02. Apps
-            </button>
-            <button
-              onClick={() => scrollToSection("contact")}
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              03. Contact
-            </button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => window.open(`${LINKS.resume}`, "_blank")}
+    <header className="border-border bg-background/95 fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md">
+      <div
+        ref={progressRef}
+        className="scroll-progress bg-display absolute inset-x-0 top-0 h-px"
+        aria-hidden="true"
+      />
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <Link
+          href="/"
+          className="focus-visible:ring-ring flex min-w-0 items-center gap-2 rounded-sm focus-visible:ring-2 focus-visible:outline-none"
+        >
+          <span className="relative size-8 shrink-0 overflow-hidden rounded-full">
+            <Image
+              src="/emmanuel-circle.png"
+              alt=""
+              fill
+              sizes="32px"
+              className="object-cover"
+            />
+          </span>
+          <span className="truncate text-sm font-semibold tracking-tight uppercase">
+            Emmanuel Garcia
+          </span>
+        </Link>
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
+          {links.map((link) => {
+            const active =
+              link.href === "/about"
+                ? pathname === "/about"
+                : link.href === "/projects"
+                  ? pathname.startsWith("/projects")
+                  : false;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "focus-visible:ring-ring rounded-sm text-sm tracking-wide focus-visible:ring-2 focus-visible:outline-none",
+                  active
+                    ? "text-display"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {link.label}
+              </a>
+            );
+          })}
+          <a
+            href={`/${LINKS.resume}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border-border hover:border-display focus-visible:ring-ring inline-flex h-9 items-center rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-none"
+          >
+            Resume
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </nav>
+        <div className="flex items-center gap-1">
+          <p className="text-muted-foreground mr-2 hidden font-mono text-[11px] tracking-[0.14em] uppercase xl:block">
+            El Paso, TX
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 rounded-md"
+            aria-label="Toggle color theme"
+            onClick={() => {
+              const isDark =
+                document.documentElement.classList.contains("dark");
+              setTheme(isDark ? "light" : "dark");
+            }}
+          >
+            <Sun className="hidden size-4 dark:block" />
+            <Moon className="size-4 dark:hidden" />
+          </Button>
+          <Button
+            ref={menuButtonRef}
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 rounded-md md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X className="size-4" /> : <Menu className="size-4" />}
+            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+          </Button>
+        </div>
+      </div>
+      {open ? (
+        <div
+          id="mobile-nav"
+          className="border-border bg-background border-t md:hidden"
+        >
+          <nav
+            className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3"
+            aria-label="Mobile"
+          >
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="hover:bg-pane focus-visible:ring-ring min-h-11 rounded-md px-3 py-3 text-base focus-visible:ring-2 focus-visible:outline-none"
+              >
+                {link.label}
+              </a>
+            ))}
+            <a
+              href={`/${LINKS.resume}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border-border text-display focus-visible:ring-ring mt-2 inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
             >
               Resume
-            </Button>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </nav>
-
-          {/* Theme Toggle & Mobile Menu */}
-          <div className="flex items-center space-x-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="h-9 w-9 p-0"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-              <span className="sr-only">Toggle theme</span>
-            </Button>
-
-            {/* Mobile menu button */}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-9 w-9 p-0 md:hidden"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-            >
-              {isMenuOpen ? (
-                <X className="h-4 w-4" />
-              ) : (
-                <Menu className="h-4 w-4" />
-              )}
-              <span className="sr-only">Toggle menu</span>
-            </Button>
-          </div>
         </div>
-
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="border-border border-t py-4 md:hidden">
-            <nav className="flex flex-col space-y-4">
-              <button
-                onClick={() => scrollToSection("about")}
-                className="text-muted-foreground hover:text-foreground text-left transition-colors"
-              >
-                01. About
-              </button>
-              <button
-                onClick={() => scrollToSection("apps")}
-                className="text-muted-foreground hover:text-foreground text-left transition-colors"
-              >
-                02. Apps
-              </button>
-              <button
-                onClick={() => scrollToSection("contact")}
-                className="text-muted-foreground hover:text-foreground text-left transition-colors"
-              >
-                03. Contact
-              </button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-fit bg-transparent"
-                onClick={() => window.open(`${LINKS.resume}`, "_blank")}
-              >
-                Resume
-              </Button>
-            </nav>
-          </div>
-        )}
-      </div>
+      ) : null}
     </header>
   );
 }

@@ -1,19 +1,12 @@
-import { Header } from "@/components/header";
-import { HeroSection } from "@/components/hero-section";
-import { AboutSection } from "@/components/about-section";
-import { AppsSection } from "@/components/apps-section";
-import { ContactSection } from "@/components/contact-section";
-import { Footer } from "@/components/footer";
+import { SiteFrame } from "@/components/site-chrome";
+import { BentoHome } from "@/components/bento-home";
 
 export default function Home() {
   return (
-    <main className="bg-background min-h-screen">
-      <Header />
-      <HeroSection />
-      <AboutSection />
-      <AppsSection />
-      <ContactSection />
-      <Footer />
-    </main>
+    <SiteFrame>
+      <main id="main" className="mx-auto w-full max-w-[1200px] px-4 sm:px-10">
+        <BentoHome />
+      </main>
+    </SiteFrame>
   );
 }
