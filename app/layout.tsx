@@ -85,6 +85,7 @@ export default function RootLayout({
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
+          storageKey="palette"
           enableSystem={false}
           disableTransitionOnChange
         >
