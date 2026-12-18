@@ -4,26 +4,88 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  House,
+  Layers,
+  Mail,
+  Moon,
+  Sun,
+  User,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { LINKS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-const dockItems = [
-  { href: "/", label: "Home", match: "home" },
-  { href: "/projects", label: "Projects", match: "projects" },
-  { href: "/about", label: "About", match: "about" },
-  { href: "/#stack", label: "Stack", match: "stack" },
-  { href: "/#contact", label: "Contact", match: "contact" },
-] as const;
+const navigation = [
+  { href: "/", label: "Home", icon: House },
+  { href: "/projects", label: "Projects", icon: BriefcaseBusiness },
+  { href: "/about", label: "About", icon: User },
+  { href: "/#stack", label: "Stack", icon: Layers },
+  { href: "/#contact", label: "Contact", icon: Mail },
+];
 
-const headerLinks = [
-  { href: "/about", label: "About" },
-  { href: "/projects", label: "Projects" },
-  { href: "/#contact", label: "Contact" },
-] as const;
+function Navigation({ mobile = false }: { mobile?: boolean }) {
+  const pathname = usePathname();
+  const [hash, setHash] = useState("");
 
-function ThemeButton({ className }: { className?: string }) {
+  useEffect(() => {
+    const sync = () => setHash(window.location.hash);
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [pathname]);
+
+  const current =
+    pathname === "/" && ["#stack", "#contact"].includes(hash)
+      ? "/" + hash
+      : pathname.startsWith("/projects/")
+        ? "/projects"
+        : pathname;
+
+  return (
+    <nav
+      aria-label="Primary"
+      className={
+        mobile
+          ? "bg-tile/95 fixed inset-x-0 bottom-0 z-50 border-t px-2 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] backdrop-blur-xl md:hidden"
+          : "bg-surface hidden items-center gap-1 rounded-full p-1 md:flex"
+      }
+    >
+      {navigation.map(({ href, label, icon: Icon }) => {
+        const active = current === href;
+        return (
+          <a
+            key={href}
+            href={href}
+            aria-current={active ? "location" : undefined}
+            className={cn(
+              "focus-visible:ring-ring inline-flex items-center justify-center font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+              mobile
+                ? "h-13 w-1/5 flex-col gap-1 rounded-xl text-[11px]"
+                : "h-10 rounded-full px-2.5 text-sm lg:px-4",
+              active
+                ? mobile
+                  ? "bg-tint-peach text-foreground"
+                  : "bg-tile text-foreground shadow-sm"
+                : "text-muted-foreground hover:bg-tile/70 hover:text-foreground"
+            )}
+          >
+            {mobile && (
+              <Icon
+                aria-hidden="true"
+                className={cn("size-5", active && "text-display")}
+              />
+            )}
+            {label}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
+function ThemeButton() {
   const { setTheme } = useTheme();
   return (
     <button
@@ -33,10 +95,7 @@ function ThemeButton({ className }: { className?: string }) {
         const isDark = document.documentElement.classList.contains("dark");
         setTheme(isDark ? "light" : "dark");
       }}
-      className={cn(
-        "pill text-foreground focus-visible:ring-ring inline-flex size-10 items-center justify-center focus-visible:ring-2 focus-visible:outline-none",
-        className
-      )}
+      className="pill text-foreground focus-visible:ring-ring hover:bg-surface inline-flex size-11 items-center justify-center focus-visible:ring-2 focus-visible:outline-none"
     >
       <Sun className="hidden size-4 dark:block" />
       <Moon className="size-4 dark:hidden" />
@@ -45,21 +104,14 @@ function ThemeButton({ className }: { className?: string }) {
 }
 
 export function Header() {
-  const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
   return (
-    <header className="mx-auto w-full max-w-[1200px] bg-transparent px-4 sm:px-10">
-      <div className="flex h-[84px] items-center justify-between gap-3">
+    <header className="bg-background/95 md:sticky md:top-0 md:z-50 md:backdrop-blur-xl">
+      <div className="mx-auto flex h-18 max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-10 md:h-21 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Link
           href="/"
           className="focus-visible:ring-ring flex min-w-0 items-center gap-2.5 rounded-full focus-visible:ring-2 focus-visible:outline-none"
         >
-          <span className="relative size-9 shrink-0 overflow-hidden rounded-full">
+          <span className="relative hidden size-9 shrink-0 overflow-hidden rounded-full min-[360px]:block">
             <Image
               src="/emmanuel-circle.png"
               alt=""
@@ -68,36 +120,12 @@ export function Header() {
               className="object-cover"
             />
           </span>
-          <span className="truncate text-lg font-semibold tracking-tight">
+          <span className="truncate text-sm font-semibold tracking-tight min-[390px]:text-base lg:text-lg">
             Emmanuel Garcia
           </span>
         </Link>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
-          {headerLinks.map((link) => {
-            const active =
-              link.href === "/about"
-                ? pathname === "/about"
-                : link.href === "/projects"
-                  ? pathname.startsWith("/projects")
-                  : false;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "focus-visible:ring-ring rounded-full px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none",
-                  active
-                    ? "bg-surface text-foreground"
-                    : "text-muted-foreground hover:bg-surface hover:text-foreground"
-                )}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="flex items-center gap-1">
+        <Navigation />
+        <div className="flex shrink-0 items-center gap-1 justify-self-end">
           <ThemeButton />
           <a
             href={`/${LINKS.resume}`}
@@ -108,94 +136,9 @@ export function Header() {
             Resume
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
-          <button
-            type="button"
-            className="pill text-foreground focus-visible:ring-ring inline-flex size-11 items-center justify-center focus-visible:ring-2 focus-visible:outline-none md:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
-            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-          </button>
         </div>
       </div>
-      {open ? (
-        <nav
-          id="mobile-nav"
-          aria-label="Mobile"
-          className="tile mb-3 flex flex-col gap-1 p-2 md:hidden"
-        >
-          {headerLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="hover:bg-surface min-h-11 rounded-full px-4 py-3 text-base font-medium"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
     </header>
-  );
-}
-
-export function Dock() {
-  const pathname = usePathname();
-  const [hash, setHash] = useState("");
-  const { setTheme } = useTheme();
-
-  useEffect(() => {
-    const sync = () => setHash(window.location.hash);
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, [pathname]);
-
-  return (
-    <nav
-      aria-label="Sections"
-      className="dock-bar fixed bottom-4 left-1/2 z-50 flex h-12 max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-0.5 rounded-full p-1 backdrop-blur-[20px]"
-    >
-      {dockItems.map((item) => {
-        const active =
-          item.match === "home"
-            ? pathname === "/" && hash !== "#stack" && hash !== "#contact"
-            : item.match === "projects"
-              ? pathname.startsWith("/projects")
-              : item.match === "about"
-                ? pathname === "/about"
-                : item.match === "stack"
-                  ? pathname === "/" && hash === "#stack"
-                  : pathname === "/" && hash === "#contact";
-        return (
-          <a
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "dock-link focus-visible:ring-ring inline-flex h-10 items-center rounded-full px-2.5 text-[13px] font-medium focus-visible:ring-2 focus-visible:outline-none sm:px-3 sm:text-sm",
-              active && "dock-link-active"
-            )}
-          >
-            {item.label}
-          </a>
-        );
-      })}
-      <button
-        type="button"
-        aria-label="Toggle color theme"
-        onClick={() => {
-          const isDark = document.documentElement.classList.contains("dark");
-          setTheme(isDark ? "light" : "dark");
-        }}
-        className="pill dock-link focus-visible:ring-ring inline-flex size-10 items-center justify-center focus-visible:ring-2 focus-visible:outline-none"
-      >
-        <Sun className="hidden size-4 dark:block" />
-        <Moon className="size-4 dark:hidden" />
-      </button>
-    </nav>
   );
 }
 
@@ -203,7 +146,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mx-auto w-full max-w-[1200px] px-4 pt-16 pb-[120px] sm:px-10">
+    <footer className="mx-auto w-full max-w-[1200px] px-4 pt-16 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-10 md:pb-12">
       <div className="grid gap-10 sm:grid-cols-[1.4fr_auto_auto]">
         <div>
           <p className="text-4xl font-semibold tracking-tight">
@@ -211,7 +154,7 @@ export function Footer() {
           </p>
           <a
             href={`mailto:${LINKS.email}`}
-            className="text-display mt-3 inline-flex text-lg font-medium underline decoration-[#C65D3B] underline-offset-4"
+            className="text-display mt-3 inline-flex text-base font-medium break-all underline decoration-[#C65D3B] underline-offset-4 sm:text-lg"
           >
             {LINKS.email}
           </a>
@@ -266,7 +209,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       <Header />
       {children}
       <Footer />
-      <Dock />
+      <Navigation mobile />
     </>
   );
 }

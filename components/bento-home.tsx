@@ -132,11 +132,15 @@ function ElPasoClock() {
 
   return (
     <article
-      className="tile tile-sky bento-tile flex flex-col p-6 xl:col-start-1 xl:row-start-3"
+      className="tile tile-sky bento-tile flex flex-col p-6"
       style={{ ["--i" as string]: 2 }}
     >
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
-        <svg viewBox="0 0 120 120" className="size-28" aria-hidden="true">
+        <svg
+          viewBox="0 0 120 120"
+          className="size-32 md:size-20 lg:size-32"
+          aria-hidden="true"
+        >
           <circle cx="60" cy="60" r="54" fill="var(--tile)" />
           <circle
             cx="60"
@@ -188,7 +192,7 @@ function ElPasoClock() {
             transform={`rotate(${second * 6} 60 60)`}
           />
         </svg>
-        <p className="text-center text-lg font-semibold tabular-nums">
+        <p className="text-center text-2xl font-semibold tabular-nums">
           {parts
             ? `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:${String(second).padStart(2, "0")}`
             : "--:--:--"}
@@ -197,7 +201,6 @@ function ElPasoClock() {
           El Paso, TX · {parts?.relation ?? "Mountain Time"}
         </p>
       </div>
-      <Caption title="El Paso clock" text="Live America/Denver time." />
     </article>
   );
 }
@@ -208,6 +211,10 @@ function AskEmmanuel() {
   >([]);
   const [asked, setAsked] = useState<string[]>([]);
   const [typing, setTyping] = useState(false);
+  const chat = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (chat.current) chat.current.scrollTop = chat.current.scrollHeight;
+  }, [messages, typing]);
   const nextId = useRef(1);
   const timers = useRef<number[]>([]);
   const remaining = Object.keys(answers).filter(
@@ -273,8 +280,8 @@ function AskEmmanuel() {
 
   return (
     <article
-      className="tile tile-ice bento-tile flex min-h-[28rem] flex-col p-5 sm:min-h-0 sm:p-6 xl:col-span-2 xl:col-start-3 xl:row-span-2 xl:row-start-1"
-      style={{ ["--i" as string]: 1 }}
+      className="tile tile-ice bento-tile flex h-[32rem] flex-col p-5 sm:p-6 lg:h-[28rem]"
+      style={{ ["--i" as string]: 6 }}
     >
       <div className="mock flex min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-[#202938]">
         <div className="flex items-center gap-3 px-4 py-3">
@@ -283,7 +290,16 @@ function AskEmmanuel() {
             ask-emmanuel
           </p>
         </div>
-        <div className="flex min-h-40 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-3">
+        <div
+          ref={chat}
+          className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-3"
+        >
+          {messages.length === 0 && (
+            <p className="bg-surface max-w-[90%] self-start rounded-2xl px-3 py-2 text-sm leading-relaxed">
+              Hi, I’m Emmanuel. Pick a question to explore my work, tech stack,
+              or availability.
+            </p>
+          )}
           {messages.map((message) => (
             <p
               key={message.id}
@@ -309,7 +325,7 @@ function AskEmmanuel() {
             </p>
           ) : null}
         </div>
-        <div className="flex flex-wrap gap-2 px-3 pb-3">
+        <div className="flex shrink-0 flex-wrap gap-2 px-3 pb-3">
           {remaining.map((question) => (
             <button
               key={question}
@@ -331,10 +347,7 @@ function AskEmmanuel() {
           ) : null}
         </div>
       </div>
-      <Caption
-        title="Ask Emmanuel"
-        text="Tap a question and watch it answer."
-      />
+      <Caption title="Ask Emmanuel" text="Choose a question to get started." />
     </article>
   );
 }
@@ -400,7 +413,7 @@ function TerminalTile() {
   return (
     <article
       id="terminal"
-      className="tile tile-mint bento-tile flex min-h-[28rem] flex-col p-5 sm:p-6 xl:col-span-2 xl:col-start-3 xl:row-span-2 xl:row-start-5"
+      className="tile tile-mint bento-tile flex h-[30rem] flex-col p-5 sm:p-6"
       style={{ ["--i" as string]: 7 }}
     >
       <div
@@ -514,7 +527,7 @@ function ProjectExplorer() {
   return (
     <article
       id="board"
-      className="tile tile-peach bento-tile flex min-h-[28rem] flex-col p-5 sm:p-6 xl:col-span-2 xl:col-start-1 xl:row-span-2 xl:row-start-6"
+      className="tile tile-peach bento-tile flex h-[30rem] flex-col p-5 sm:p-6"
       style={{ ["--i" as string]: 8 }}
     >
       <div
@@ -571,7 +584,7 @@ function ProjectExplorer() {
                   {project.description}
                 </span>
               </span>
-              <span className="text-muted-foreground hidden shrink-0 text-xs font-medium sm:block">
+              <span className="text-muted-foreground hidden shrink-0 text-xs font-medium lg:block">
                 {project.technologies[0]}
               </span>
               <span aria-hidden="true" className="text-display pr-1 text-lg">
@@ -593,7 +606,7 @@ function CareerLog() {
   const [open, setOpen] = useState<string | null>(roles[0].hash);
   return (
     <article
-      className="tile bento-tile flex min-h-[28rem] flex-col p-5 sm:p-6 xl:col-span-2 xl:col-start-3 xl:row-span-2 xl:row-start-7"
+      className="tile bento-tile flex min-h-[28rem] flex-col p-5 sm:p-6"
       style={{ ["--i" as string]: 9 }}
     >
       <div className="mock min-h-0 flex-1 overflow-y-auto bg-white p-4 dark:bg-[#202938]">
@@ -642,7 +655,7 @@ export function BentoHome() {
   return (
     <div className="bento">
       <article
-        className="tile bento-tile flex min-h-[32rem] flex-col justify-between p-6 sm:p-7 xl:col-span-2 xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:min-h-0"
+        className="tile bento-tile @container flex flex-col justify-center p-6 sm:p-7"
         style={{ ["--i" as string]: 0 }}
       >
         <div>
@@ -653,11 +666,11 @@ export function BentoHome() {
             />
             El Paso, TX · Available for remote work
           </p>
-          <h1 className="mt-5 text-[clamp(3.25rem,6vw,6rem)] leading-[0.9] font-bold tracking-[-0.045em] uppercase">
+          <h1 className="mt-5 text-[min(17cqi,5.5rem)] leading-[0.9] font-bold tracking-[-0.045em] uppercase">
             Emmanuel
             <span className="text-display block">Garcia</span>
           </h1>
-          <p className="mt-4 text-[22px] font-medium tracking-tight">
+          <p className="mt-4 text-xl font-medium tracking-tight sm:text-2xl">
             Full stack software developer.
           </p>
           <p className="text-muted-foreground mt-3 max-w-md text-base leading-relaxed">
@@ -665,7 +678,7 @@ export function BentoHome() {
             Paso, TX, including Happy Belly and tools local teams actually use.
           </p>
         </div>
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+        <div className="mt-6 flex flex-col gap-2 min-[375px]:flex-row min-[375px]:flex-wrap">
           <a
             href="#board"
             className="pill bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-[45px] items-center justify-center px-5 text-sm font-semibold hover:bg-[var(--primary-hover)] focus-visible:ring-2 focus-visible:outline-none"
@@ -681,32 +694,16 @@ export function BentoHome() {
         </div>
       </article>
 
-      <AskEmmanuel />
-      <ElPasoClock />
-
       <article
-        className="tile tile-cream bento-tile flex flex-col justify-between p-6 xl:col-start-2 xl:row-start-3"
-        style={{ ["--i" as string]: 3 }}
-      >
-        <div>
-          <p className="text-6xl font-semibold tracking-tight">15+</p>
-          <p className="mt-2 text-lg font-semibold">Projects shipped</p>
-          <p className="text-muted-foreground text-sm">
-            Web, mobile & full-stack platforms
-          </p>
-        </div>
-      </article>
-
-      <article
-        className="tile bento-tile relative min-h-80 overflow-hidden p-0 xl:col-start-3 xl:row-span-2 xl:row-start-3 xl:min-h-0"
-        style={{ ["--i" as string]: 4 }}
+        className="tile bento-tile relative min-h-80 overflow-hidden p-0 sm:min-h-96"
+        style={{ ["--i" as string]: 1 }}
       >
         <Image
           src="/emmanuel-high.jpg"
           alt="Emmanuel Garcia"
           fill
           priority
-          sizes="(min-width: 1024px) 280px, 100vw"
+          sizes="(min-width: 1024px) 560px, 100vw"
           className="object-cover"
         />
         <p className="absolute bottom-4 left-4 rounded-full bg-white/80 px-3 py-1 text-sm font-medium text-[#111111] backdrop-blur-md">
@@ -714,18 +711,36 @@ export function BentoHome() {
         </p>
       </article>
 
+      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+        <ElPasoClock />
+        <article
+          className="tile tile-cream bento-tile flex flex-col justify-center p-6 text-center"
+          style={{ ["--i" as string]: 3 }}
+        >
+          <div>
+            <p className="text-display text-7xl font-semibold tracking-tight">
+              15+
+            </p>
+            <p className="mt-3 text-lg font-semibold">Projects shipped</p>
+            <p className="text-muted-foreground text-sm">
+              Web, mobile & full-stack platforms
+            </p>
+          </div>
+        </article>
+      </div>
+
       <article
         id="stack"
-        className="tile bento-tile flex flex-col p-5 sm:p-6 xl:col-start-4 xl:row-span-2 xl:row-start-3"
-        style={{ ["--i" as string]: 5 }}
+        className="tile bento-tile flex flex-col p-5 sm:p-6"
+        style={{ ["--i" as string]: 4 }}
       >
-        <ul className="grid flex-1 grid-cols-3 content-start gap-2">
+        <ul className="grid flex-1 grid-cols-3 gap-2 md:grid-cols-2 lg:grid-cols-3">
           {stackChips.map((chip) => (
             <li key={chip.name}>
               <button
                 type="button"
                 title={chip.note}
-                className="bg-surface hover:bg-background focus-visible:ring-ring h-12 w-full rounded-xl px-1 text-center text-[11px] font-semibold transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:outline-none motion-reduce:transform-none"
+                className="bg-surface hover:bg-background focus-visible:ring-ring h-full min-h-12 w-full rounded-xl px-1 text-center text-xs font-semibold transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:outline-none motion-reduce:transform-none sm:text-sm"
               >
                 {chip.name}
               </button>
@@ -736,8 +751,8 @@ export function BentoHome() {
       </article>
 
       <article
-        className="tile tile-sky bento-tile flex min-h-[28rem] flex-col p-5 sm:p-6 xl:col-span-2 xl:col-start-1 xl:row-span-2 xl:row-start-4 xl:min-h-0"
-        style={{ ["--i" as string]: 6 }}
+        className="tile tile-sky bento-tile flex min-h-[24rem] flex-col p-5 sm:p-6 lg:min-h-[28rem]"
+        style={{ ["--i" as string]: 5 }}
       >
         <a
           href={`/projects/${featured.slug}`}
@@ -751,7 +766,7 @@ export function BentoHome() {
             className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none"
           />
         </a>
-        <figcaption className="mt-4 flex items-end justify-between gap-3">
+        <figcaption className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <span>
             <span className="block text-[17px] font-semibold">
               {featured.title}
@@ -766,15 +781,19 @@ export function BentoHome() {
         </figcaption>
       </article>
 
-      <TerminalTile />
+      <AskEmmanuel />
+
       <ProjectExplorer />
+
+      <TerminalTile />
+
       <CareerLog />
 
       <article
-        className="tile tile-blush bento-tile flex flex-col p-5 sm:p-6 xl:col-span-2 xl:col-start-1 xl:row-start-8"
+        className="tile tile-blush bento-tile flex flex-col p-5 sm:p-6"
         style={{ ["--i" as string]: 10 }}
       >
-        <div className="grid flex-1 grid-cols-3 gap-2">
+        <div className="grid min-h-40 flex-1 grid-cols-3 gap-2">
           {gallery.map((project) => (
             <a
               key={project.slug}
@@ -791,7 +810,7 @@ export function BentoHome() {
             </a>
           ))}
         </div>
-        <div className="mt-4 flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <Caption
             title="Selected work"
             text="A few of the nine shipped projects."
@@ -807,7 +826,7 @@ export function BentoHome() {
 
       <article
         id="contact"
-        className="tile bento-tile p-5 sm:p-7 xl:col-span-4 xl:row-span-2 xl:row-start-9"
+        className="tile bento-tile col-span-full p-5 sm:p-7"
         style={{ ["--i" as string]: 11 }}
       >
         <div className="grid gap-6 lg:grid-cols-2">
