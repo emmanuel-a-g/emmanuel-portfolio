@@ -61,6 +61,8 @@ export function personSchema() {
       addressRegion: "TX",
       addressCountry: "US",
     },
+    description:
+      "Full-stack software and app developer in El Paso, TX. Worked for REG (Call Me REG).",
     sameAs: [LINKS.github, LINKS.linkedin, "https://militolabs.com"],
     knowsAbout: [...SKILLS],
     worksFor: {
@@ -72,11 +74,6 @@ export function personSchema() {
         "@type": "Organization",
         name: "Milito Labs",
         url: "https://militolabs.com",
-      },
-      {
-        "@type": "Organization",
-        name: "REG / Call Me REG",
-        url: "https://callmereg.com",
       },
       {
         "@type": "Organization",

@@ -239,7 +239,7 @@ export function TerminalPane() {
         ))}
       </div>
       <form
-        className="border-border flex items-center gap-2 border-t px-3 py-3"
+        className="border-border bg-field flex items-center gap-2 border-t px-3 py-3"
         onSubmit={(event) => {
           event.preventDefault();
           submit(value);

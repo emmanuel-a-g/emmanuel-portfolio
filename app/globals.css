@@ -7,6 +7,7 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-pane: var(--pane);
+  --color-field: var(--field);
   --color-display: var(--display);
   --color-copper: var(--display);
   --font-sans: var(--font-geist-sans);
@@ -52,35 +53,37 @@
   --accent: #e9e3db;
   --accent-foreground: #111111;
   --display: #b45132;
+  --field: #f7f6f2;
   --destructive: #b45132;
-  --border: #70706d;
-  --input: #70706d;
+  --border: #5c5c58;
+  --input: #5c5c58;
   --ring: #b45132;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #111111;
+  --background: #151b23;
   --foreground: #f7f6f2;
-  --surface: #141414;
-  --pane: #1c1c1c;
-  --card: #141414;
+  --surface: #181f29;
+  --pane: #242e3d;
+  --card: #202938;
   --card-foreground: #f7f6f2;
-  --popover: #1c1c1c;
+  --popover: #242e3d;
   --popover-foreground: #f7f6f2;
-  --primary: #b45132;
-  --primary-foreground: #f7f6f2;
-  --secondary: #1c1c1c;
+  --primary: #d96b46;
+  --primary-foreground: #151b23;
+  --secondary: #242e3d;
   --secondary-foreground: #f7f6f2;
-  --muted: #1c1c1c;
-  --muted-foreground: #e9e3db;
-  --accent: #1c1c1c;
+  --muted: #242e3d;
+  --muted-foreground: #e4ddd4;
+  --accent: #242e3d;
   --accent-foreground: #f7f6f2;
-  --display: #c65d3b;
-  --destructive: #c65d3b;
-  --border: #70706d;
-  --input: #70706d;
-  --ring: #c65d3b;
+  --display: #d96b46;
+  --field: #181f29;
+  --destructive: #d96b46;
+  --border: #5c6e88;
+  --input: #5c6e88;
+  --ring: #d96b46;
 }
 
 @layer base {
@@ -141,7 +144,7 @@ dialog.project-dialog {
 }
 
 dialog.project-dialog::backdrop {
-  background: rgb(17 17 17 / 78%);
+  background: rgb(12 16 22 / 72%);
 }
 
 @media (prefers-reduced-motion: reduce) {

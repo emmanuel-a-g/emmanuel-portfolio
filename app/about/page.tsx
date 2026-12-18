@@ -11,15 +11,12 @@ import { projects } from "@/lib/projects";
 export const metadata: Metadata = pageMetadata({
   title: "About Emmanuel Garcia — Software & App Developer in El Paso, TX",
   description:
-    "Emmanuel Garcia is a full-stack software and app developer in El Paso, TX. He runs Happy Belly, builds through Milito Labs, handles technology for REG / Call Me REG, and works at Bedrock Digital Marketing.",
+    "Emmanuel Garcia is a full-stack software and app developer in El Paso, TX. He runs Happy Belly, builds through Milito Labs, and works at Bedrock Digital Marketing. He worked for REG (Call Me REG).",
   path: "/about",
 });
 
 export default function AboutPage() {
   const happyBelly = projects.find((project) => project.slug === "happy-belly");
-  const realtor = projects.find(
-    (project) => project.slug === "realtor-dashboard-crm-cms"
-  );
 
   return (
     <>
@@ -83,9 +80,8 @@ export default function AboutPage() {
           <p className="text-muted-foreground mt-3 leading-relaxed">
             Emmanuel is based in El Paso, TX. Happy Belly, his restaurant-deals
             app, is live there. Milito Labs builds websites, automation, and
-            business apps, and REG / Call Me REG is an El Paso real estate team
-            where he handles Digital Operations, technology, and automation. He
-            is available for remote work and open to new opportunities.
+            business apps. He worked for REG (Call Me REG). He is available for
+            remote work and open to new opportunities.
           </p>
         </section>
 
@@ -98,7 +94,8 @@ export default function AboutPage() {
             interfaces, backends, and the connections between them. Public
             projects include Happy Belly on the App Store, Play Store, and web,
             the René Mey Foundation app and dashboard, an Addmi e-commerce and
-            POS system, and the Call Me REG operations platform.
+            POS system, and a real estate operations platform for REG (Call Me
+            REG).
           </p>
           <h3 className="mt-6 text-lg font-medium">
             Technologies I work with:
@@ -131,11 +128,6 @@ export default function AboutPage() {
                     {happyBelly.description}
                   </p>
                 ) : null}
-                {item.name === "REG / Call Me REG" && realtor ? (
-                  <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                    {realtor.description}
-                  </p>
-                ) : null}
                 <div className="mt-3 flex flex-wrap gap-3 text-sm">
                   {item.url ? (
                     <a
@@ -156,7 +148,7 @@ export default function AboutPage() {
                       Happy Belly case study
                     </Link>
                   ) : null}
-                  {item.name === "REG / Call Me REG" ? (
+                  {item.name === "REG (Call Me REG)" ? (
                     <Link
                       href="/projects/realtor-dashboard-crm-cms"
                       className="underline underline-offset-2"

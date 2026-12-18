@@ -40,8 +40,8 @@ export const AFFILIATIONS = [
     url: "https://militolabs.com",
   },
   {
-    name: "REG / Call Me REG",
-    role: "Handles Digital Operations, technology, and automation for this El Paso real estate team.",
+    name: "REG (Call Me REG)",
+    role: "Worked for REG (Call Me REG).",
     url: "https://callmereg.com",
   },
   {
@@ -78,14 +78,13 @@ export const FAQS = [
       "Milito Labs is where Emmanuel Garcia builds websites, automation, and business apps. The studio site is militolabs.com.",
   },
   {
-    question: "What does Emmanuel Garcia do for REG / Call Me REG?",
-    answer:
-      "He handles Digital Operations, technology, and automation for REG / Call Me REG, an El Paso real estate team. The public site is callmereg.com, and he built the team's real estate operations platform with a CRM and CMS.",
+    question: "Did Emmanuel Garcia work for REG (Call Me REG)?",
+    answer: "He worked for REG (Call Me REG).",
   },
   {
     question: "Where does Emmanuel Garcia work?",
     answer:
-      "Emmanuel Garcia works at Bedrock Digital Marketing. He also runs Happy Belly, builds through Milito Labs, and handles technology and automation for REG / Call Me REG in El Paso.",
+      "Emmanuel Garcia works at Bedrock Digital Marketing. He also runs Happy Belly and builds websites, automation, and business apps through Milito Labs.",
   },
   {
     question: "How can I contact Emmanuel Garcia?",

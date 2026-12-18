@@ -10,7 +10,7 @@ import { breadcrumbSchema, jsonLd, pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Projects by Emmanuel Garcia, El Paso Software & App Developer",
   description:
-    "Apps and websites built by Emmanuel Garcia in El Paso, TX, including Happy Belly, the René Mey Foundation, Addmi, and the Call Me REG operations platform.",
+    "Apps and websites built by Emmanuel Garcia in El Paso, TX, including Happy Belly, the René Mey Foundation, Addmi, and a real estate operations platform for REG (Call Me REG).",
   path: "/projects",
 });
 
