@@ -6,12 +6,11 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
-  --color-copper: var(--copper);
-  --color-copper-foreground: var(--copper-foreground);
+  --color-pane: var(--pane);
+  --color-display: var(--display);
+  --color-copper: var(--display);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display:
-    var(--font-instrument), ui-serif, Georgia, "Times New Roman", serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -28,61 +27,60 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
 }
 
 :root {
-  --radius: 0.875rem;
   color-scheme: light;
-  --background: oklch(0.965 0.008 85);
-  --foreground: oklch(0.22 0.02 55);
-  --surface: oklch(0.945 0.01 82);
-  --card: oklch(0.99 0.004 90);
-  --card-foreground: oklch(0.22 0.02 55);
-  --popover: oklch(0.99 0.004 90);
-  --popover-foreground: oklch(0.22 0.02 55);
-  --primary: oklch(0.46 0.11 55);
-  --primary-foreground: oklch(0.98 0.01 90);
-  --secondary: oklch(0.93 0.012 82);
-  --secondary-foreground: oklch(0.28 0.02 55);
-  --muted: oklch(0.93 0.012 82);
-  --muted-foreground: oklch(0.4 0.02 55);
-  --accent: oklch(0.93 0.014 80);
-  --accent-foreground: oklch(0.28 0.02 55);
-  --destructive: oklch(0.52 0.19 25);
-  --border: oklch(0.84 0.014 75);
-  --input: oklch(0.84 0.014 75);
-  --ring: oklch(0.48 0.11 55);
-  --copper: oklch(0.46 0.12 55);
-  --copper-foreground: oklch(0.98 0.01 90);
+  --background: #f7f6f2;
+  --foreground: #111111;
+  --surface: #f1efe9;
+  --pane: #e9e3db;
+  --card: #f1efe9;
+  --card-foreground: #111111;
+  --popover: #f7f6f2;
+  --popover-foreground: #111111;
+  --primary: #b45132;
+  --primary-foreground: #f7f6f2;
+  --secondary: #e9e3db;
+  --secondary-foreground: #111111;
+  --muted: #e9e3db;
+  --muted-foreground: #5c5c58;
+  --accent: #e9e3db;
+  --accent-foreground: #111111;
+  --display: #b45132;
+  --destructive: #b45132;
+  --border: #70706d;
+  --input: #70706d;
+  --ring: #b45132;
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.145 0.008 55);
-  --foreground: oklch(0.96 0.008 90);
-  --surface: oklch(0.168 0.01 55);
-  --card: oklch(0.19 0.012 55);
-  --card-foreground: oklch(0.96 0.008 90);
-  --popover: oklch(0.2 0.012 55);
-  --popover-foreground: oklch(0.96 0.008 90);
-  --primary: oklch(0.82 0.12 78);
-  --primary-foreground: oklch(0.18 0.02 55);
-  --secondary: oklch(0.24 0.012 55);
-  --secondary-foreground: oklch(0.96 0.008 90);
-  --muted: oklch(0.24 0.012 55);
-  --muted-foreground: oklch(0.78 0.014 80);
-  --accent: oklch(0.26 0.014 55);
-  --accent-foreground: oklch(0.96 0.008 90);
-  --destructive: oklch(0.7 0.17 22);
-  --border: oklch(0.96 0.01 90 / 12%);
-  --input: oklch(0.96 0.01 90 / 16%);
-  --ring: oklch(0.82 0.12 78);
-  --copper: oklch(0.82 0.12 78);
-  --copper-foreground: oklch(0.18 0.02 55);
+  --background: #111111;
+  --foreground: #f7f6f2;
+  --surface: #141414;
+  --pane: #1c1c1c;
+  --card: #141414;
+  --card-foreground: #f7f6f2;
+  --popover: #1c1c1c;
+  --popover-foreground: #f7f6f2;
+  --primary: #b45132;
+  --primary-foreground: #f7f6f2;
+  --secondary: #1c1c1c;
+  --secondary-foreground: #f7f6f2;
+  --muted: #1c1c1c;
+  --muted-foreground: #e9e3db;
+  --accent: #1c1c1c;
+  --accent-foreground: #f7f6f2;
+  --display: #c65d3b;
+  --destructive: #c65d3b;
+  --border: #70706d;
+  --input: #70706d;
+  --ring: #c65d3b;
 }
 
 @layer base {
@@ -98,35 +96,11 @@
   body {
     @apply bg-background text-foreground relative z-0 antialiased;
     font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-    text-rendering: optimizeLegibility;
-  }
-
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(
-        ellipse 55% 42% at 8% -8%,
-        color-mix(in oklch, var(--copper) 16%, transparent),
-        transparent 62%
-      ),
-      radial-gradient(
-        ellipse 42% 36% at 100% 0%,
-        color-mix(in oklch, var(--copper) 8%, transparent),
-        transparent 58%
-      );
   }
 
   ::selection {
-    background: var(--copper);
-    color: var(--copper-foreground);
-  }
-
-  section[id] {
-    scroll-margin-top: 5.5rem;
+    background: var(--display);
+    color: #f7f6f2;
   }
 }
 
@@ -136,7 +110,7 @@
   left: 1rem;
   z-index: 80;
   transform: translateY(-200%);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--primary);
   color: var(--primary-foreground);
   padding: 0.55rem 1rem;
@@ -157,7 +131,7 @@
 
 dialog.project-dialog {
   margin: auto;
-  width: min(56rem, calc(100% - 1.5rem));
+  width: min(52rem, calc(100% - 1.5rem));
   max-height: calc(100svh - 1.5rem);
   padding: 0;
   border: 0;
@@ -167,47 +141,7 @@ dialog.project-dialog {
 }
 
 dialog.project-dialog::backdrop {
-  background: oklch(0.08 0.01 55 / 78%);
-  backdrop-filter: blur(8px);
-}
-
-.shot {
-  transition: transform 700ms ease;
-}
-
-.group:hover .shot {
-  transform: scale(1.04);
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.rise-in {
-  animation: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation-name: rise-in;
-    animation-fill-mode: both;
-    animation-timing-function: linear;
-    animation-timeline: view();
-    animation-range: entry 0% cover 28%;
-    animation-duration: auto;
-  }
-}
-
-.thumb-row {
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  background: rgb(17 17 17 / 78%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -215,16 +149,12 @@ dialog.project-dialog::backdrop {
     scroll-behavior: auto;
   }
 
-  .rise-in,
-  .reveal,
-  .shot,
-  .group:hover .shot {
-    animation: none;
-    transition: none;
-    transform: none;
-  }
-
-  dialog.project-dialog::backdrop {
-    backdrop-filter: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

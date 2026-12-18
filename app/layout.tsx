@@ -1,8 +1,10 @@
 import type React from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { JsonLd } from "@/components/json-ld";
+import { jsonLd, personSchema, websiteSchema } from "@/lib/seo";
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -16,24 +18,17 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  display: "swap",
-  variable: "--font-instrument",
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://emmanuelgarcia.dev"),
-  title: "Emmanuel Garcia - Full Stack Developer",
+  title: "Emmanuel Garcia - Full Stack Developer in El Paso, TX",
   description:
-    "Professional portfolio of Emmanuel Garcia, a full-stack web developer from El Paso, TX, specializing in modern web technologies like React, Vue, Next.js, and Node.js. Open to new opportunities",
+    "Emmanuel Garcia is a full-stack software and app developer in El Paso, TX. He builds websites and mobile apps with React, Vue, Next.js, and Node.js, and is open to new opportunities.",
   keywords: [
     "Emmanuel Garcia",
     "El Paso, TX",
     "Full Stack Developer",
     "Software Engineer",
+    "App Developer",
     "React",
     "Next.js",
     "Portfolio",
@@ -49,9 +44,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://emmanuelgarcia.dev",
-    title: "Emmanuel Garcia - Full Stack Developer",
+    title: "Emmanuel Garcia - Full Stack Developer in El Paso, TX",
     description:
-      "Professional portfolio of Emmanuel Garcia, a full stack software developer from El Paso, TX.",
+      "Emmanuel Garcia is a full-stack software and app developer in El Paso, TX. He builds websites and mobile apps with React, Vue, Next.js, and Node.js, and is open to new opportunities.",
     siteName: "Emmanuel Garcia Portfolio",
     images: [
       {
@@ -64,9 +59,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Emmanuel Garcia - Full Stack Developer",
+    title: "Emmanuel Garcia - Full Stack Developer in El Paso, TX",
     description:
-      "Professional portfolio of Emmanuel Garcia, a full stack software developer from El Paso, TX.",
+      "Emmanuel Garcia is a full-stack software and app developer in El Paso, TX. He builds websites and mobile apps with React, Vue, Next.js, and Node.js, and is open to new opportunities.",
     images: ["/opengraph-image.png"],
   },
 };
@@ -79,10 +74,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} dark`}
+      className={`${geistSans.variable} ${geistMono.variable} dark`}
       suppressHydrationWarning
     >
       <body>
+        <JsonLd data={jsonLd([personSchema(), websiteSchema()])} />
         <a href="#main" className="skip-link">
           Skip to content
         </a>

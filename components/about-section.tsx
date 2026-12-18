@@ -1,65 +1,31 @@
-import { SectionHeading } from "@/components/section-heading";
-
-const skills = [
-  "JavaScript",
-  "React",
-  "Vue.js",
-  "Node.js",
-  "React Native",
-  "Next.js & Nuxt.js",
-  "Java",
-  "Firebase",
-  "MySQL",
-  "MongoDB",
-  "AWS",
-  "Git",
-  "Tailwind",
-  "GraphQL",
-  "Redux",
-];
+import { Pane } from "@/components/pane";
+import { BIO } from "@/lib/profile";
 
 export function AboutSection() {
   return (
-    <section id="about" className="border-border border-t py-24 sm:py-32">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="reveal">
-          <SectionHeading index="01" title="About Me" />
-          <div className="mt-8 max-w-3xl space-y-6">
-            <p className="text-muted-foreground text-base leading-relaxed text-pretty sm:text-lg">
-              Hello! I&apos;m Emmanuel, a passionate full stack software
-              developer with a love for creating digital solutions that make a
-              difference. Over the years, I&apos;ve worked on a variety of
-              projects that have shaped my expertise in modern web technologies.
-            </p>
-            <p className="text-muted-foreground text-base leading-relaxed text-pretty sm:text-lg">
-              I focus on building efficient, scalable applications—whether
-              designing responsive user interfaces, developing robust backends,
-              or connecting systems in meaningful ways. When I&apos;m not
-              coding, you can find me exploring new technologies, creating apps
-              for my community, or sharing time with friends and family.
-            </p>
-          </div>
-        </div>
-
-        <div className="reveal mt-16 sm:mt-20">
-          <h3 className="text-lg font-medium tracking-tight">
-            Technologies I work with:
-          </h3>
-          <ul className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-            {skills.map((skill, index) => (
-              <li
-                key={skill}
-                className="border-border flex items-baseline gap-3 border-b px-2 py-3.5"
-              >
-                <span className="text-copper font-mono text-[11px] tabular-nums">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="text-sm">{skill}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <Pane
+      id="about"
+      index="05"
+      title="About"
+      meta="El Paso, TX"
+      bodyClassName="p-4 sm:p-5"
+    >
+      <div className="space-y-4">
+        {BIO.map((paragraph) => (
+          <p
+            key={paragraph}
+            className="text-muted-foreground text-sm leading-relaxed sm:text-base"
+          >
+            {paragraph}
+          </p>
+        ))}
       </div>
-    </section>
+      <a
+        href="/about"
+        className="border-border hover:border-display focus-visible:ring-ring mt-5 inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
+      >
+        About Emmanuel Garcia
+      </a>
+    </Pane>
   );
 }
